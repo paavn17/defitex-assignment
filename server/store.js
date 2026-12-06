@@ -15,6 +15,7 @@ export function openStore(path) {
     PRAGMA foreign_keys = ON;
     PRAGMA journal_mode = WAL;
     PRAGMA busy_timeout = 3000;
+    CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS jobs (
       id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL COLLATE NOCASE UNIQUE,
       department TEXT NOT NULL, location TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('Open','Closed'))
@@ -63,6 +64,8 @@ export function openStore(path) {
   const store = {
     close: () => db.close(),
     transaction,
+    demoSeeded: () => Boolean(one("SELECT value FROM metadata WHERE key = 'demo-seeded'")),
+    markDemoSeeded: () => run("INSERT INTO metadata VALUES ('demo-seeded', 'true')"),
     jobs: () => all('SELECT j.*, (SELECT COUNT(*) FROM candidates c WHERE c.jobId = j.id) AS candidateCount FROM jobs j ORDER BY j.id'),
     job: (id) => one('SELECT * FROM jobs WHERE id = ?', id),
     jobByTitle: (title) => one('SELECT * FROM jobs WHERE title = ?', title),

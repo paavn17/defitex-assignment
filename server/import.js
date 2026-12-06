@@ -27,7 +27,7 @@ export function importCandidates(store, content) {
   requireValue(typeof content === 'string' && content.length > 0 && content.length <= 500_000, 'Provide a CSV file of up to 500,000 characters.');
   let records;
   try {
-    records = parse(content, { bom: true, trim: true, skip_empty_lines: true, relax_column_count: true, info: true });
+    records = parse(content.replace(/\r\n?/g, '\n'), { bom: true, trim: true, skip_empty_lines: true, relax_column_count: true, info: true });
   } catch (error) {
     throw new HttpError(400, 'Invalid CSV near line ' + (error.lines ?? '?') + '. Check quoting and separators.');
   }

@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
 
 export function seedDemo(store) {
-  if (store.jobs().length) return;
+
   store.transaction(() => {
+    if (store.demoSeeded()) return;
+    store.markDemoSeeded();
+    if (store.jobs().length) return;
     const engineering = store.saveJob({ title: 'Frontend Engineer', department: 'Engineering', location: 'Remote' });
     const design = store.saveJob({ title: 'Product Designer', department: 'Design', location: 'Remote' });
     const success = store.saveJob({ title: 'Customer Success Lead', department: 'Customer Success', location: 'Bengaluru' });
