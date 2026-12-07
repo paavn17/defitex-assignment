@@ -61,6 +61,7 @@ a { color: var(--purple-dark); }
 .workspace-status, .engine { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border: 1px solid var(--border); background: #fff; border-radius: 20px; padding: 6px 10px; font-size: 11px; font-weight: 650; color: #514963; }
 .workspace-status i, .engine i, .stage i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .workspace-status i, .engine i { color: #658b67; }
+.workspace-status.read-only { background: #e8f0ff; border-color: #d7e4ff; color: #365986; }
 .main { width: min(100%, 1360px); margin: 0 auto; padding: 32px 32px 45px; }
 .page-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 23px; }
 .page-heading h1 { font-size: clamp(25px, 3vw, 33px); line-height: 1.13; letter-spacing: -.038em; }

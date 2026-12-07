@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUp, BriefcaseBusiness, FileText, MessageSquare, Plus, Sparkles, Trash2, UserRound } from 'lucide-react';
 import { Notice } from './records.jsx';
 
-const suggestions = ['Who can join soon?', 'When are interview scorecards due?', 'Which jobs are open?', 'Move Maya Patel to Interview'];
+const questions = ['Who can join soon?', 'When are interview scorecards due?', 'Which jobs are open?'];
 const sourceIcons = { candidate: UserRound, document: FileText, job: BriefcaseBusiness };
 
 function Answer({ message, onSource, decide, pendingAction }) {
@@ -34,7 +34,7 @@ function Answer({ message, onSource, decide, pendingAction }) {
   </div>;
 }
 
-export function Assistant({ api, settings, onSource, onChange }) {
+export function Assistant({ api, settings, writable, onSource, onChange }) {
   const [chats, setChats] = useState([]);
   const [active, setActive] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -94,8 +94,9 @@ export function Assistant({ api, settings, onSource, onChange }) {
     finally { setPendingAction(false); }
   }
   const busy = working || pendingAction;
+  const suggestions = writable && settings.demo ? [...questions, 'Move Maya Patel to Interview'] : questions;
   return <>
-    <div className="page-heading"><div><h1>Recruiting assistant</h1><p>Ask about live records and policies, or propose a stage change.</p></div><span className="engine"><i />{settings.assistantMode === 'groq' ? 'Groq enabled' : 'Local search mode'}</span></div>
+    <div className="page-heading"><div><h1>Recruiting assistant</h1><p>{writable ? 'Ask about live records and policies, or propose a stage change.' : 'Ask about live candidate records, open jobs, and hiring policies.'}</p></div><span className="engine"><i />{settings.assistantMode === 'groq' ? 'Groq enabled' : 'Local search mode'}</span></div>
     <section className="card assistant-layout">
       <aside className="chat-history" aria-label="Chat history">
         <button className="button" disabled={busy} onClick={reset}><Plus size={16} /> New chat</button>
@@ -112,7 +113,7 @@ export function Assistant({ api, settings, onSource, onChange }) {
         <div className="composer">
           {error && <Notice>{error}</Notice>}
           <form onSubmit={(event) => { event.preventDefault(); send(); }}><input ref={input} aria-label="Message the recruiting assistant" placeholder="Ask about your hiring pipeline…" maxLength={1000} value={draft} onChange={(event) => setDraft(event.target.value)} /><button type="submit" className="button primary send" disabled={busy || !draft.trim()} aria-label="Send message"><ArrowUp size={19} /></button></form>
-          <p>Stage changes require your approval.</p>
+          {writable && <p>Stage changes require your approval.</p>}
         </div>
       </div>
     </section>

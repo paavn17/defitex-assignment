@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowRight, ArrowUpRight, BriefcaseBusiness, ChevronDown, ChevronRight, ClipboardList, FileText, Layers3, LayoutGrid, LogOut, Plus, Search, Sparkles, Upload, UserRound, UsersRound } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, ChevronDown, ChevronRight, ClipboardList, Eye, FileText, Layers3, LayoutGrid, LogOut, Plus, Search, Sparkles, Upload, UserRound, UsersRound } from 'lucide-react';
 import { STAGES } from '../shared/stages.js';
 import { RecordDialog, FileDialog, Notice, noticeLabel } from './records.jsx';
 import { Assistant } from './assistant.jsx';
@@ -96,7 +96,13 @@ function Overview({ candidates, jobs, open, go, writable }) {
     ['Open jobs', jobs.filter((item) => item.status === 'Open').length, BriefcaseBusiness, 'green'],
   ];
   return <>
-    <div className="page-heading"><div><h1>Recruiting overview</h1><p>See where candidates stand in your hiring pipeline.</p></div>{writable && <button className="button primary" onClick={() => open('candidate')}><Plus size={17} /> Add candidate</button>}</div>
+    <div className="page-heading">
+      <div>
+        <h1>{writable ? 'Recruiting overview' : 'Hiring pipeline'}</h1>
+        <p>{writable ? 'See where candidates stand in your hiring pipeline.' : 'Browse candidates, open roles, and hiring policies with read-only access.'}</p>
+      </div>
+      {writable && <button className="button primary" onClick={() => open('candidate')}><Plus size={17} /> Add candidate</button>}
+    </div>
     <div className="stats-grid">{stats.map(([label, number, Icon, color]) => <div className="stat card" key={label}><span className={'stat-icon ' + color}><Icon size={19} /></span><span><span className="stat-label">{label}</span><strong>{number}</strong></span></div>)}</div>
     <button className="assistant-banner" onClick={() => go('Assistant')}>
       <span className="banner-icon"><Sparkles size={24} /></span><span><strong>Who can join soon?</strong><small>Check candidate availability against your hiring policy.</small></span><span className="banner-link">Open assistant <ArrowUpRight size={17} /></span>
@@ -158,24 +164,29 @@ function Workspace({ login, settings, signOut }) {
       <div className="profile"><span className="avatar avatar-0"><UserRound size={17} /></span><span className="profile-label"><strong>{writable ? 'Recruiter' : 'Viewer'}</strong><small>{settings.demo ? 'Demo account' : 'Fieldnote account'}</small></span><button className="icon-button" onClick={logout} aria-label="Sign out" title="Sign out"><LogOut size={17} /></button></div>
     </aside>
     <div className="workspace">
-      <header className="topbar"><div><span>Workspace</span><ChevronRight size={14} /><strong>{page}</strong></div>{settings.demo && <span className="workspace-status"><i /> Demo workspace</span>}</header>
+      <header className="topbar">
+        <div><span>{writable ? 'Workspace' : 'Viewer workspace'}</span><ChevronRight size={14} /><strong>{page}</strong></div>
+        {writable
+          ? settings.demo && <span className="workspace-status"><i /> Demo workspace</span>
+          : <span className="workspace-status read-only"><Eye size={14} /> Read-only</span>}
+      </header>
       <main className="main">
         {failure && <Notice>{failure} <button className="text-button" onClick={refresh}>Retry</button></Notice>}
         {loading ? <div className="empty" role="status">Loading workspace…</div> : <>
           {page === 'Overview' && <Overview {...data} open={open} go={setPage} writable={writable} />}
           {page === 'Candidates' && <>
-            <div className="page-heading"><div><h1>Candidates</h1><p>View applicants and move them through your hiring stages.</p></div>{writable && <div className="button-group"><button className="button" onClick={() => open('import')}><Upload size={16} /> Import CSV</button><button className="button primary" onClick={() => open('candidate')}><Plus size={17} /> Add candidate</button></div>}</div>
+            <div className="page-heading"><div><h1>Candidates</h1><p>{writable ? 'View applicants and move them through your hiring stages.' : 'Browse applicants, current hiring stages, and availability.'}</p></div>{writable && <div className="button-group"><button className="button" onClick={() => open('import')}><Upload size={16} /> Import CSV</button><button className="button primary" onClick={() => open('candidate')}><Plus size={17} /> Add candidate</button></div>}</div>
             <section className="card records"><CandidateTable {...data} onOpen={(item) => open('candidate', item)} /></section>
           </>}
           {page === 'Jobs' && <>
-            <div className="page-heading"><div><h1>Jobs</h1><p>Manage roles and see how many candidates are assigned to each.</p></div>{writable && <button className="button primary" onClick={() => open('job')}><Plus size={17} /> Add job</button>}</div>
+            <div className="page-heading"><div><h1>Jobs</h1><p>{writable ? 'Manage roles and see how many candidates are assigned to each.' : 'Browse roles and see how many candidates are assigned to each.'}</p></div>{writable && <button className="button primary" onClick={() => open('job')}><Plus size={17} /> Add job</button>}</div>
             <section className="card records">{data.jobs.length ? data.jobs.map((item) => <button className="record-row" key={item.id} onClick={() => open('job', item)}><span className="stat-icon violet"><BriefcaseBusiness size={19} /></span><span><strong>{item.title}</strong><small>{[item.department, item.location].filter(Boolean).join(' · ') || 'No department or location'}</small></span><span className="list-meta">{item.candidateCount} {item.candidateCount === 1 ? 'candidate' : 'candidates'}</span><span className={'stage stage-' + (item.status === 'Open' ? 'hired' : 'applied')}><i />{item.status}</span><ChevronRight size={16} /></button>) : <div className="empty"><BriefcaseBusiness size={24} /><p>No jobs yet.</p></div>}</section>
           </>}
           {page === 'Documents' && <>
-            <div className="page-heading"><div><h1>Documents</h1><p>Upload Markdown or text policies that the assistant can cite.</p></div>{writable && <button className="button primary" onClick={() => open('upload')}><Upload size={16} /> Upload policy</button>}</div>
+            <div className="page-heading"><div><h1>Documents</h1><p>{writable ? 'Upload Markdown or text policies that the assistant can cite.' : 'Read the hiring policies available to the assistant.'}</p></div>{writable && <button className="button primary" onClick={() => open('upload')}><Upload size={16} /> Upload policy</button>}</div>
             <section className="card records">{data.documents.length ? data.documents.map((item) => <button className="record-row" key={item.id} onClick={() => openSource({ type: 'document', id: item.id })}><span className="stat-icon violet"><FileText size={19} /></span><span><strong>{item.name}</strong><small>{item.characters.toLocaleString()} characters</small></span><ChevronRight className="end" size={16} /></button>) : <div className="empty"><FileText size={24} /><p>No policies uploaded.</p></div>}</section>
           </>}
-          {page === 'Assistant' && <Assistant api={api} settings={settings} onSource={openSource} onChange={refresh} />}
+          {page === 'Assistant' && <Assistant api={api} settings={settings} writable={writable} onSource={openSource} onChange={refresh} />}
         </>}
       </main>
     </div>
