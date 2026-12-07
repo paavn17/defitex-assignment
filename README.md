@@ -8,7 +8,9 @@ Fieldnote is a small recruitment workspace for jobs, candidates, hiring policies
 docker compose up --build
 ```
 
-Open [Fieldnote](http://localhost:3000) and choose **Demo recruiter** or **Demo viewer**. Compose binds to localhost and stores the workspace in a named SQLite volume. Use `docker compose down` to stop the app and keep the data.
+Open the React frontend at [http://localhost:3000](http://localhost:3000) and choose **Demo recruiter** or **Demo viewer**. Docker Compose starts the frontend and API together on port **3000**. Set `APP_PORT` in `.env` to use a different host port.
+
+Compose binds to localhost and stores the workspace in a named SQLite volume. Use `docker compose down` to stop the app and keep the data.
 
 ## Run with Node.js
 
@@ -21,7 +23,9 @@ npm run build
 npm start
 ```
 
-Open [Fieldnote](http://localhost:3000). For hot reload, run `npm run dev` and `npm run client` in separate terminals, then open [Vite](http://localhost:5173).
+After `npm start`, open the built frontend at [http://localhost:3000](http://localhost:3000).
+
+For hot reload, run `npm run dev` for the API on port **3000** and `npm run client` for the Vite frontend on port **5173** in separate terminals. Open [http://localhost:5173](http://localhost:5173) to use the app.
 
 ## Try the workflows
 
